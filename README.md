@@ -1,17 +1,16 @@
-# AVANTI STUDIO 0.1.4 – oprava PDF
-
-## Opraveno
-
-- Tlačítko **VYTVOŘIT PDF** v editoru nejprve uloží aktuální stavy a přejde ve stejné kartě do náhledu PDF. Nevyskakuje další editor ani nové okno, které může Safari blokovat.
-- Náhled PDF obsahuje jen stránkový katalog a dvě ovládací tlačítka **ZPĚT DO EDITORU** a **ULOŽIT JAKO PDF**.
-- **ULOŽIT JAKO PDF** vyvolá systémový tiskový dialog přímo při kliknutí. Na Macu v tiskovém dialogu zvolit PDF → Uložit jako PDF.
-- Dokud se data nenačtou, tisk zůstane zakázaný a zobrazí se příslušná zpráva.
-- Data, kolekce, dekory a původní tisková sazba katalogu zůstávají beze změny.
+# AVANTI STUDIO 0.1.6 – oprava exportu PDF
 
 ## Instalace
+Na GitHubu `borkovecP/avanti-studio` nahraď v kořeni soubory `index.html`, `pdf.html`, `README.md` a přidej `version.json` ze ZIPu. Po nasazení obnov stránku (na Macu Cmd+Shift+R).
 
-Na GitHubu `borkovecP/avanti-studio` nahradit soubory `index.html`, `pdf.html`, `README.md` těmito soubory v kořenovém adresáři. GitHub Pages zveřejní novou verzi automaticky. V případě staré verze obnovit stránku (Cmd+R).
+## PDF
+V editoru klepni na **VYTVOŘIT PDF**. Otevře se náhled katalogu; tlačítkem **ULOŽIT JAKO PDF** vyvoláš systémový tisk. V Safari na Macu dole v tiskovém dialogu zvol **PDF → Uložit jako PDF**. V náhledu PDF již nejsou editační funkce.
 
-## Poznámka
+## Opravy
+- Při importu JSON se již automaticky nepřepisuje `base` aktuálním počtem `qty`, takže existující červené označení změn zůstává zachováno.
+- Před tiskem se kontroluje existence stránek a načtení obrázků.
+- Opraveno zalomení A4; tisk obsahuje jen katalog bez nástrojových tlačítek.
+- Export PDF nemění počty, základní počty ani JSON soubor.
+- `version.json` je součástí balíčku.
 
-Toto je oprava toku tisku, ne nové schválení sazby PDF. Před odesláním zákazníkům porovnat vytvořené PDF s předchozí schválenou verzí. Starý editor měl v tiskové šabloně stále některé texty OSTA.
+**Důležité:** Pokud byla pole `base` už přepsána ve verzi 0.1.4, tato verze nedokáže zpětně určit, které počty byly červené. Neupravuje stávající skladová data.

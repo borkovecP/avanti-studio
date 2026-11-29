@@ -74,6 +74,7 @@ input[type=file]{max-width:100%}
  .layout{display:block;height:auto}
  .preview{padding:0;overflow:visible}
  .sheet{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:297mm;max-height:297mm;padding:9mm 9mm 12mm;transform:none!important}
+ .sheet{break-after:page;page-break-after:always;overflow:hidden}
  .sheet:last-child{break-after:auto;page-break-after:auto}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -145,7 +146,7 @@ input[type=file]{max-width:100%}
  .sheet.first .alert{margin-bottom:1.6mm!important;}
 }
 
-/* AVANTI STUDIO 0.1.4: náhled katalogu bez druhého editoru. Tisková sazba zůstává původní. */
+/* AVANTI STUDIO 0.1.6: náhled katalogu bez druhého editoru. Tisková sazba zůstává původní. */
 @media screen {
  .top,.sidebar,.preview>.help{display:none!important}
  .layout{display:block!important;height:auto!important;min-height:0!important}
@@ -157,7 +158,7 @@ input[type=file]{max-width:100%}
  .studio-print-bar .print-action:disabled{opacity:.5}
  .studio-print-status{font-size:12px;color:#ddd}
 }
-@media print{.studio-print-bar{display:none!important}}
+@media print{.studio-print-bar,.top,.sidebar,.preview>.help{display:none!important}}
 </style></head><body><div class="studio-print-bar"><strong>AVANTI STUDIO · Náhled PDF</strong><span class="studio-print-status" id="studioPrintStatus">Načítám aktuální stavy…</span><button type="button" onclick="window.location.href='index.html#editor'">← ZPĚT DO EDITORU</button><button type="button" class="print-action" id="studioPrintButton" onclick="printStudioPdf()" disabled>ULOŽIT JAKO PDF</button></div><header class="top"><strong>AVANTI <b>·</b> SKLADOVÁ KOLEKCE OSTA</strong><div class="actions"><button id="save">Exportovat JSON</button><button id="open">Importovat JSON</button><button id="pdf" class="red">VYTVOŘIT PDF</button><button id="publish">Nové výchozí stavy</button></div></header><main class="layout"><aside class="sidebar"><h2>Úprava skladové kolekce</h2><div class="muted" id="published"></div><div class="edit-note">Červený <b>rozměr</b> = 0 ks. Červený <b>počet</b> = změna oproti minulému katalogu. Po načtení minulého JSON jsou nezměněné počty černé.</div><div class="field"><label>Vyber část katalogu</label><select id="section"><option value="stock">Skladová kolekce</option><option value="nonstock">Neskladové rozměry</option></select></div><div class="field"><label>Hledat výrobek</label><input id="search" placeholder="Název nebo dekor"></div><div class="list" id="list"></div><div class="bar"><button id="add">+ Přidat výrobek</button><button id="remove">Odstranit výrobek</button><button id="up">↑</button><button id="down">↓</button></div><div class="field"><label>Název vybraného výrobku</label><input id="name"></div><div class="field"><label>Fotografie</label><img id="photoPreview" class="photo-preview" alt=""><input id="photoFile" type="file" accept="image/*"></div><div class="field"><label>Rozměry a aktuální počty kusů</label><p class="size-hint">Množství můžeš přepsat nebo změnit velkými šipkami po 1 ks.</p><div class="size-head"><span>Rozměr</span><span>Ks</span><span>▲ / ▼</span><span></span></div><div id="sizes"></div><button id="addSize">+ Přidat rozměr</button></div><div class="field"><label>Text upozornění v záhlaví</label><textarea id="notice"></textarea></div><div class="status" id="status">Změny průběžně kontroluj v náhledu vpravo.</div><div class="muted" style="margin-top:12px">Postup: Importovat JSON → upravit stavy → vytvořit PDF → exportovat JSON. Export zachová aktuální červené změny pro vydávaný katalog. Při příštím importu tohoto JSON začíná nové vydání: nezměněné počty budou černé. Tlačítko „Nové výchozí stavy“ použij až po odeslání katalogu.</div><input hidden id="file" type="file" accept=".json,application/json"></aside><section class="preview"><p class="help">Živý náhled A4. „VYTVOŘIT PDF“ otevře tiskový dialog, kde zvolíš Uložit jako PDF. První strana 4–4–2; druhá strana kolekce KASHQAI; třetí neskladové rozměry.</p><div id="pages"></div></section></main><script>
 const EMPTY_PROJECT={"schema":"osta-stock-1","lastPublished":"","items":[]};
 let project=JSON.parse(JSON.stringify(EMPTY_PROJECT)),selected=0,section='stock',search='',loaded=false;const E=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -264,14 +265,30 @@ E('publish').onclick=()=>{
 };
 render();
 // AVANTI STUDIO: načíst společný pracovní projekt bez zásahu do sazby PDF.
-function printStudioPdf(){
+async function printStudioPdf(){
  if(!loaded)return;
- const oldTitle=document.title;
- const d=new Date();
- document.title='AVANTI sklad '+d.toLocaleDateString('cs-CZ');
- window.print();
- // Safari tiskový dialog je vyvolán přímo tlačítkem, nikoli při asynchronním načtení.
- setTimeout(()=>{document.title=oldTitle},2000);
+ const button=document.getElementById('studioPrintButton');
+ const status=document.getElementById('studioPrintStatus');
+ button.disabled=true;
+ status.textContent='Připravuji stránky a fotografie pro PDF…';
+ try{
+  // Wait for images, so Safari does not capture an unfinished page.
+  const imgs=[...document.querySelectorAll('#pages img')];
+  await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
+   const timeout=setTimeout(resolve,3000);
+   img.addEventListener('load',()=>{clearTimeout(timeout);resolve()},{once:true});
+   img.addEventListener('error',()=>{clearTimeout(timeout);resolve()},{once:true});
+  })));
+  if(document.fonts?.ready) await document.fonts.ready;
+  if(!document.querySelector('.sheet')) throw Error('Katalog neobsahuje tisknutelné stránky.');
+  const oldTitle=document.title;
+  document.title='AVANTI sklad '+new Date().toLocaleDateString('cs-CZ');
+  status.textContent='Tiskový dialog: PDF → Uložit jako PDF';
+  // Invoked as a continuation of user interaction; Safari opens its standard print panel.
+  window.print();
+  setTimeout(()=>{document.title=oldTitle},2500);
+ }catch(err){status.textContent='PDF není připraveno: '+err.message;alert(status.textContent)}
+ finally{button.disabled=false}
 }
 async function loadStudioDraft(){
  const status=document.getElementById('studioPrintStatus');
@@ -281,6 +298,7 @@ async function loadStudioDraft(){
   const data=await new Promise((ok,no)=>{const t=db.transaction('documents');const r=t.objectStore('documents').get('stock');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});db.close();
   if(!data){status.textContent='Nemáme uložená data. Vrať se do editoru a načti JSON.';return}
   if(!Array.isArray(data.items)){throw Error('Chybí položky katalogu')}
+  if(!data.items.length){throw Error('V projektu nejsou žádné dekory')}
   project=data;loaded=true;notice=data.notice||notice;E('notice').value=notice;section='stock';selected=0;E('section').value=section;render();
   status.textContent='Načteno '+data.items.length+' dekorů · připraveno k tisku';
   printButton.disabled=false;
