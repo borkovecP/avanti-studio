@@ -1,0 +1,262 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OSTA – Skladová kolekce 1.8</title><style>
+/* OVLÁDÁNÍ EDITORU – zvětšené ovládací prvky, tisková grafika beze změny */
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#222;font-size:14px}
+.top{display:flex;align-items:center;gap:10px;background:#181818;color:white;padding:12px 20px;flex-wrap:wrap}
+.top strong{font-size:19px;letter-spacing:.5px}.top strong b{color:#e30613}
+.top .actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+button{border:1px solid #cfd3d8;background:white;border-radius:7px;padding:9px 11px;font-weight:650;cursor:pointer}
+button.red{background:#d71924;color:white;border-color:#d71924}button:disabled{opacity:.5}
+.layout{display:grid;grid-template-columns:414px minmax(0,1fr);height:calc(100vh - 64px);min-height:0}
+.sidebar{overflow:auto;background:white;border-right:1px solid #ccc;padding:17px}
+.sidebar h2{margin:0 0 9px;font-size:19px}.muted{color:#667;font-size:12px;line-height:1.5}
+.field{margin:13px 0}.field label{font-size:12px;font-weight:750;display:block;margin-bottom:5px;color:#555}
+.field input,.field select,.field textarea{width:100%;border:1px solid #cdd1d7;border-radius:6px;padding:9px;background:white}
+textarea{min-height:58px}.list{display:grid;gap:5px;max-height:210px;overflow:auto;border:1px solid #eee;padding:5px}
+.item{display:block;width:100%;text-align:left;background:#f7f7f7;border:1px solid transparent;font-size:12px;font-weight:600;padding:8px}
+.item.active{background:#ffeded;border-color:#eab0b0}.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.bar button{font-size:12px;padding:6px}
+/* Široká editovatelná pole a velká samostatná tlačítka nahoru/dolů – pouze editor */
+.size-head{display:grid;grid-template-columns:minmax(0,1fr) 86px 46px 36px;gap:7px;margin:10px 0 4px;padding:0 2px;color:#555;font-size:12px;font-weight:800}
+.size-head span:nth-child(2){text-align:center}
+.size-row{display:grid;grid-template-columns:minmax(0,1fr) 86px 46px 36px;align-items:center;gap:7px;margin:7px 0}
+.size-row input{width:100%;height:68px;min-width:0;padding:9px 10px!important;font-size:18px;font-weight:650;border:1px solid #c7cbd1;border-radius:8px}
+.size-row input.qty{font-weight:850;font-size:22px;text-align:center;padding:8px 2px!important;appearance:textfield;-moz-appearance:textfield}
+.size-row input.qty::-webkit-outer-spin-button,.size-row input.qty::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty-stepper{display:flex;flex-direction:column;gap:3px;width:46px}
+.qty-stepper button{height:33px;min-height:33px;width:46px;padding:0;border:1px solid #aeb6c0;border-radius:7px;background:#f2f4f7;color:#171a20;font-size:25px;line-height:1;font-weight:900;display:grid;place-items:center;touch-action:manipulation}
+.qty-stepper button:hover{background:#e8ecf1;border-color:#7d8897}.qty-stepper button:active{background:#dbe2ec}
+.size-row button.del-size{height:42px;width:36px;font-size:22px;padding:0;border-radius:7px}
+.size-hint{font-size:12px;color:#616975;margin:4px 0 8px;line-height:1.35}
+.redtext{color:#d71924!important}
+.preview{overflow:auto;padding:18px}
+/* TISKOVÝ KATALOG – podle původní OSTA předlohy */
+.sheet{width:210mm;height:297mm;min-height:297mm;background:white;margin:0 auto 22px;box-shadow:0 4px 20px #0002;
+  padding:9mm 9mm 12mm;position:relative;break-after:page;page-break-after:always;
+  display:flex;flex-direction:column;overflow:hidden}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.banner{background:#939393;color:white;font-size:19px;line-height:1.15;font-weight:800;padding:3.1mm 3mm;
+  margin:0 0 4mm;flex-shrink:0}
+.alert{background:#f2f2f2;padding:2mm 1.3mm;margin:0 0 3mm;font-size:12px;line-height:1.25;flex-shrink:0;font-weight:500}
+.alert b{color:#c51f27;font-size:14px;font-weight:850}.alert strong{color:#c51f27;font-weight:850}
+/* 4 sloupce stejně jako ve starém katalogu; mezi řadami volný pás */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+  column-gap:0;row-gap:6mm;min-height:0;flex:1;align-items:stretch}
+.prod,.blank{border:1px solid #d9d9d9;border-right:0;min-width:0;min-height:0}
+.prod:nth-child(4n),.blank:nth-child(4n){border-right:1px solid #d9d9d9}
+.prod{display:flex;flex-direction:column;padding:1.6mm 1.25mm 1.2mm;overflow:hidden}
+.photo-zone{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;padding:1mm 0 1.6mm}
+.photo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
+.photo-space{flex:1 1 auto;min-height:0}
+.product-name{text-align:center;font-weight:850;font-size:14px;line-height:1.12;letter-spacing:-.23px;
+  min-height:7mm;flex:0 0 7mm;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.tableheader,.stockrow{display:grid;grid-template-columns:minmax(0,1fr) 27px;font-size:13.5px}
+.tableheader{background:#e9e9e9;color:#444;font-weight:850;min-height:7mm;flex:0 0 7mm;align-items:center;padding:1mm 1mm}
+.stockrow{border-bottom:1px solid #e4e4e4;min-height:7.8mm;flex:0 0 7.8mm;align-items:center;padding:1mm 1mm;font-weight:650}
+.stockrow:last-child{border-bottom:0}.stockrow.empty{border-bottom:0}.stockrow span:last-child{text-align:right;font-weight:800}
+.footer{position:absolute;bottom:4.7mm;left:0;width:100%;text-align:center;font-size:10px;color:#999}
+/* Původní předloha na prostřední straně nemá opakované šedé záhlaví */
+.sheet.continuation .tiles{margin-top:1mm}
+/* Neskladové rozměry zůstávají na vlastní straně; nemá smysl protahovat dvě položky na celou A4 */
+.sheet.nonstock .tiles{flex:none;grid-template-rows:repeat(var(--rows),107mm)}
+.help{margin:0 0 8px;max-width:210mm;margin-inline:auto;color:#555;font-size:12px}
+.photo-preview{width:85px;max-height:110px;object-fit:contain}
+.status{font-size:12px;background:#f4f5f6;border-radius:6px;padding:8px;margin-top:10px}
+.edit-note{border-left:3px solid #c51f27;padding:9px;background:#fff5f5;font-size:12px;margin:12px 0}
+input[type=file]{max-width:100%}
+@media(max-width:1050px){.layout{grid-template-columns:380px minmax(0,1fr)}.sheet{transform-origin:top left}}
+@media(max-width:410px){.size-head,.size-row{grid-template-columns:minmax(0,1fr) 75px 43px 32px;gap:5px}.qty-stepper,.qty-stepper button{width:43px}.size-row button.del-size{width:32px}}
+@media(max-width:780px){.layout{display:block;height:auto}.sidebar{max-height:none}.preview{overflow:auto}.sheet{margin-left:0}}
+@page{size:A4;margin:0}
+@media print{
+ body{background:white}
+ .top,.sidebar,.help{display:none!important}
+ .layout{display:block;height:auto}
+ .preview{padding:0;overflow:visible}
+ .sheet{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:297mm;max-height:297mm;padding:9mm 9mm 12mm;transform:none!important}
+ .sheet:last-child{break-after:auto;page-break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* VERZE 1.4: Schválené rozložení PDF. Fotografie mají jednotný vymezený prostor
+   na všech stranách, tisk 2 řady x 4 výrobky; poměr stran je zachovaný. */
+.sheet { padding:9mm 9mm 12mm; }
+.tiles { row-gap:9mm; }
+.prod { padding:1.6mm 1.25mm 1.2mm; }
+.photo-zone {
+  flex:0 0 58mm; height:58mm; min-height:58mm; max-height:58mm;
+  display:flex; align-items:center; justify-content:center;
+  padding:1mm 0 1.6mm;
+}
+.photo {
+  width:100%;height:100%;max-width:43mm;max-height:56mm;
+  object-fit:contain;object-position:center center;
+}
+.photo-space { flex:0 0 58mm;height:58mm;min-height:58mm;max-height:58mm; }
+.tableheader { font-size:15px;min-height:8mm;flex:0 0 8mm;font-weight:850; }
+.stockrow { font-size:16px;font-weight:850;min-height:9mm;flex:0 0 9mm;line-height:1.16;letter-spacing:-.12px; }
+.stockrow span:last-child { font-size:16.5px;font-weight:900; }
+.sheet.continuation .tiles{margin-top:1mm}
+.sheet.nonstock .tiles,.sheet.short .tiles{flex:0 0 auto;grid-template-rows:repeat(var(--rows),118mm)}
+/* Neskladové rozměry zachovávají vlastní stranu; stejný foto-rámeček. */
+@media print {
+  .tiles {row-gap:9mm!important;}
+  .photo-zone {flex:0 0 58mm!important;height:58mm!important;min-height:58mm!important;max-height:58mm!important;}
+  .photo {max-width:43mm!important;max-height:56mm!important;object-fit:contain!important;}
+  .tableheader {font-size:15px!important;min-height:8mm!important;flex:0 0 8mm!important;}
+  .stockrow {font-size:16px!important;font-weight:850!important;min-height:9mm!important;flex:0 0 9mm!important;}
+  .stockrow span:last-child {font-size:16.5px!important;font-weight:900!important;}
+}
+
+/* OSTA 1.5 — schválená sazba: umělé materiály 4-4-2, samostatně KASHQAI. */
+.sheet.first .tiles{row-gap:5mm;}
+.sheet.first .photo-zone{flex:0 0 40mm;height:40mm;min-height:40mm;max-height:40mm;padding:0 0 1mm;}
+.sheet.first .photo{max-width:35mm;max-height:39mm;object-fit:contain;}
+.sheet.first .photo-space{flex:0 0 40mm;height:40mm;min-height:40mm;max-height:40mm;}
+.sheet.first .product-name{font-size:13px;min-height:6mm;flex-basis:6mm;}
+.sheet.first .tableheader{font-size:13px;min-height:6mm;flex-basis:6mm;}
+.sheet.first .stockrow{font-size:14px;min-height:6.4mm;flex-basis:6.4mm;line-height:1.12;}
+.sheet.first .stockrow span:last-child{font-size:14px;}
+.sheet.first .prod{padding:1mm 1mm .8mm;}
+.sheet.continuation .photo{max-width:35mm;max-height:50mm;}
+.sheet.nonstock .photo{max-width:35mm;max-height:50mm;}
+@media print {
+.sheet.first .tiles{row-gap:5mm!important;}
+.sheet.first .photo-zone{flex:0 0 40mm!important;height:40mm!important;min-height:40mm!important;max-height:40mm!important;}
+.sheet.first .photo{max-width:35mm!important;max-height:39mm!important;}
+.sheet.first .tableheader{font-size:13px!important;min-height:6mm!important;flex-basis:6mm!important;}
+.sheet.first .stockrow{font-size:14px!important;min-height:6.4mm!important;flex-basis:6.4mm!important;}
+.sheet.first .stockrow span:last-child{font-size:14px!important;}
+.sheet.continuation .photo,.sheet.nonstock .photo{max-width:35mm!important;max-height:50mm!important;}
+}
+
+/* OSTA 1.6 – drobné doladění tisku dle kontroly PDF: delší rozměry bez přetékání. */
+.sheet.first .stockrow{font-size:12.6px;letter-spacing:-.18px;}
+.sheet.first .stockrow span:first-child{white-space:nowrap;}
+.sheet.first .stockrow span:last-child{font-size:14px;}
+/* Šedý titulní pruh a červené upozornění jsou barevně oddělené, mezera stačí malá. */
+.sheet.first .banner{margin-bottom:1.3mm;}
+.sheet.first .alert{margin-bottom:1.6mm;}
+@media print{
+ .sheet.first .stockrow{font-size:12.6px!important;letter-spacing:-.18px!important;}
+ .sheet.first .stockrow span:first-child{white-space:nowrap!important;}
+ .sheet.first .stockrow span:last-child{font-size:14px!important;}
+ .sheet.first .banner{margin-bottom:1.3mm!important;}
+ .sheet.first .alert{margin-bottom:1.6mm!important;}
+}
+</style></head><body><header class="top"><strong>AVANTI <b>·</b> SKLADOVÁ KOLEKCE OSTA</strong><div class="actions"><button id="save">Exportovat JSON</button><button id="open">Importovat JSON</button><button id="pdf" class="red">VYTVOŘIT PDF</button><button id="publish">Nové výchozí stavy</button></div></header><main class="layout"><aside class="sidebar"><h2>Úprava skladové kolekce</h2><div class="muted" id="published"></div><div class="edit-note">Červený <b>rozměr</b> = 0 ks. Červený <b>počet</b> = změna oproti minulému katalogu. Po načtení minulého JSON jsou nezměněné počty černé.</div><div class="field"><label>Vyber část katalogu</label><select id="section"><option value="stock">Skladová kolekce</option><option value="nonstock">Neskladové rozměry</option></select></div><div class="field"><label>Hledat výrobek</label><input id="search" placeholder="Název nebo dekor"></div><div class="list" id="list"></div><div class="bar"><button id="add">+ Přidat výrobek</button><button id="remove">Odstranit výrobek</button><button id="up">↑</button><button id="down">↓</button></div><div class="field"><label>Název vybraného výrobku</label><input id="name"></div><div class="field"><label>Fotografie</label><img id="photoPreview" class="photo-preview" alt=""><input id="photoFile" type="file" accept="image/*"></div><div class="field"><label>Rozměry a aktuální počty kusů</label><p class="size-hint">Množství můžeš přepsat nebo změnit velkými šipkami po 1 ks.</p><div class="size-head"><span>Rozměr</span><span>Ks</span><span>▲ / ▼</span><span></span></div><div id="sizes"></div><button id="addSize">+ Přidat rozměr</button></div><div class="field"><label>Text upozornění v záhlaví</label><textarea id="notice"></textarea></div><div class="status" id="status">Změny průběžně kontroluj v náhledu vpravo.</div><div class="muted" style="margin-top:12px">Postup: Importovat JSON → upravit stavy → vytvořit PDF → exportovat JSON. Export zachová aktuální červené změny pro vydávaný katalog. Při příštím importu tohoto JSON začíná nové vydání: nezměněné počty budou černé. Tlačítko „Nové výchozí stavy“ použij až po odeslání katalogu.</div><input hidden id="file" type="file" accept=".json,application/json"></aside><section class="preview"><p class="help">Živý náhled A4. „VYTVOŘIT PDF“ otevře tiskový dialog, kde zvolíš Uložit jako PDF. První strana 4–4–2; druhá strana kolekce KASHQAI; třetí neskladové rozměry.</p><div id="pages"></div></section></main><script>
+const EMPTY_PROJECT={"schema":"osta-stock-1","lastPublished":"","items":[]};
+let project=JSON.parse(JSON.stringify(EMPTY_PROJECT)),selected=0,section='stock',search='',loaded=false;const E=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let notice='Nová skladová kolekce AVANTI se připravuje!\nZ důvodu obměny skladové kolekce NEBUDOU aktuálně vyprodané skladové položky automaticky doplňovány. Nadále je však můžete objednávat individuálně.';
+// Nové vydání se vždy porovnává s množstvím z MINULÉHO vydání.
+// Staré JSON mají qty (poslední vydaný počet) a base (ještě starší stav).
+// Při importu je proto důležité převzít qty jako nový base; minulé červené změny se neopakují.
+function startNewIssue(obj){
+  obj.items.forEach(p=>p.sizes.forEach(r=>{
+    const n=Number(r.qty);
+    r.qty=Math.max(0,Number.isFinite(n)?Math.trunc(n):0);
+    r.base=r.qty;
+  }));
+  return obj;
+}
+function ids(){return project.items.filter(x=>x.section===section)}function cur(){let a=ids();return a[Math.max(0,Math.min(selected,a.length-1))]}function dateCZ(s){let [y,m,d]=String(s).split('-');return d&&m&&y?`${d}. ${m}. ${y}`:s}
+function syncEditedRow(i){
+  const p=cur(),r=p?.sizes[i];if(!r)return;
+  const field=E('sizes').querySelector(`[data-qty="${i}"]`),size=E('sizes').querySelector(`[data-size="${i}"]`);
+  if(field){field.value=r.qty;field.classList.toggle('redtext',r.qty!==r.base)}
+  if(size)size.classList.toggle('redtext',r.qty===0);
+}
+function setQuantity(i,value){
+  const p=cur(),r=p?.sizes[i];if(!r)return;
+  const n=Number(value);r.qty=Math.max(0,Number.isFinite(n)?Math.trunc(n):0);
+  syncEditedRow(i);pages();
+}
+function list(){
+  E('published').textContent=loaded?'Porovnání s načteným minulým katalogem'+(project.lastPublished?' ('+dateCZ(project.lastPublished)+')':''):'Zatím není načten žádný projekt. Použij Importovat JSON.';
+  E('list').innerHTML=ids().map((p,i)=>[p,i]).filter(([p])=>p.name.toLocaleLowerCase('cs').includes(search.toLocaleLowerCase('cs'))).map(([p,i])=>`<button class="item ${i===selected?'active':''}" data-i="${i}">${esc(p.name)}</button>`).join('');
+  E('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;render()});
+  const p=cur();E('name').value=p?.name||'';E('name').disabled=!p;
+  E('photoPreview').src=p?.photo||'';E('photoPreview').style.display=p?.photo?'block':'none';
+  E('sizes').innerHTML=p?p.sizes.map((r,i)=>`<div class="size-row">
+    <input data-size="${i}" value="${esc(r.size)}" class="${r.qty===0?'redtext':''}" aria-label="Rozměr ${i+1}">
+    <input data-qty="${i}" type="number" inputmode="numeric" min="0" step="1" value="${r.qty}" class="qty ${r.qty!==r.base?'redtext':''}" aria-label="Počet kusů pro rozměr ${esc(r.size)}">
+    <div class="qty-stepper" role="group" aria-label="Změnit počet kusů pro ${esc(r.size)}">
+      <button type="button" data-step="${i}" data-dir="1" title="Přidat 1 kus" aria-label="Přidat 1 kus pro ${esc(r.size)}">▲</button>
+      <button type="button" data-step="${i}" data-dir="-1" title="Ubrat 1 kus" aria-label="Ubrat 1 kus pro ${esc(r.size)}">▼</button>
+    </div>
+    <button type="button" class="del-size" data-del="${i}" title="Odstranit rozměr" aria-label="Odstranit rozměr ${esc(r.size)}">×</button>
+  </div>`).join(''):'';
+  E('sizes').querySelectorAll('[data-size]').forEach(inp=>inp.onchange=()=>{p.sizes[+inp.dataset.size].size=inp.value;pages();list()});
+  E('sizes').querySelectorAll('[data-qty]').forEach(inp=>inp.onchange=()=>setQuantity(+inp.dataset.qty,inp.value));
+  E('sizes').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{const i=+b.dataset.step;setQuantity(i,p.sizes[i].qty+Number(b.dataset.dir))});
+  E('sizes').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Odstranit tento rozměr?')){p.sizes.splice(+b.dataset.del,1);render()}});
+}
+function card(p, maxRows){
+  const photo=p.photo?`<img class="photo" src="${p.photo}" alt="">`:'<div class="photo-space"></div>';
+  const details=p.sizes.map(r=>`<div class="stockrow"><span class="${r.qty===0?'redtext':''}">${esc(r.size)}</span><span class="${r.qty!==r.base?'redtext':''}">${r.qty}</span></div>`).join('');
+  const pad=Array.from({length:Math.max(0,maxRows-p.sizes.length)},()=>'<div class="stockrow empty"></div>').join('');
+  return `<div class="prod"><div class="photo-zone">${photo}</div><div class="product-name">${esc(p.name)}</div><div class="tableheader"><span>Velikost</span><span style="text-align:right">Ks</span></div>${details}${pad}</div>`;
+}
+function makePage(items,head,alert=false,kind='stock'){
+  if(!items.length)return '';
+  const maxInRow=[];
+  for(let i=0;i<items.length;i+=4)maxInRow.push(Math.max(4,...items.slice(i,i+4).map(p=>p.sizes.length)));
+  let cells=items.map((p,i)=>card(p,maxInRow[Math.floor(i/4)])).join('');
+  const rows=Math.ceil(items.length/4), blanks=rows*4-items.length;
+  for(let i=0;i<blanks;i++)cells+='<div class="blank"></div>';
+  const continued=kind==='continuation';
+  return `<article class="sheet ${continued?(rows===1?'continuation short':'continuation'):kind==='nonstock'?'nonstock':'first'}">
+    ${continued?'':`<div class="banner">${esc(head)}</div>`}
+    ${alert?`<div class="alert"><b>${esc(notice.split('\n')[0])}</b><div>${esc(notice.split('\n').slice(1).join(' ')).replace('NEBUDOU','<strong>NEBUDOU</strong>')}</div></div>`:''}
+    <div class="tiles" style="--rows:${rows}">${cells}</div>
+    <div class="footer">AVANTI FLOORS • OSTA • skladová dostupnost</div>
+  </article>`;
+}
+function pages(){
+  let stock=project.items.filter(x=>x.section==='stock'),other=project.items.filter(x=>x.section==='nonstock');
+  let html='';
+  for(let i=0;i<stock.length;){
+    const first=i===0,take=first?10:8;
+    html+=makePage(stock.slice(i,i+take),'Skladová kolekce OSTA v AVANTI',first,first?'stock':'continuation');
+    i+=take;
+  }
+  for(let i=0;i<other.length;i+=8)html+=makePage(other.slice(i,i+8),'Neskladové rozměry kolekce OSTA v AVANTI',false,'nonstock');
+  E('pages').innerHTML=html;
+}
+function render(){
+  list();pages();
+  ['save','pdf','publish','add','remove','up','down','addSize'].forEach(id=>E(id).disabled=!loaded);
+  E('status').textContent=loaded
+    ?'Červená = počet změněný oproti minulému vydání. PDF i exportovaný JSON zachovají nové změny; při načtení JSON příště se tyto počty stanou černým výchozím stavem.'
+    :'Prázdný editor – nejprve načti aktuální soubor OSTA_sklad_aktualni.json.';
+}
+E('section').onchange=e=>{section=e.target.value;selected=0;search='';E('search').value='';render()};E('search').oninput=e=>{search=e.target.value;list()};E('name').oninput=e=>{if(cur()){cur().name=e.target.value;pages()}};E('notice').value=notice;E('notice').oninput=e=>{notice=e.target.value;pages()};
+E('addSize').onclick=()=>{if(!cur())return;cur().sizes.push({size:'Nový rozměr',qty:0,base:0});render()};E('add').onclick=()=>{let a=project.items.filter(p=>p.section===section);let p={id:'p'+Date.now(),name:'NOVÝ VÝROBEK',photo:'',sizes:[],section};project.items.push(p);selected=a.length;render()};E('remove').onclick=()=>{let p=cur();if(!p||!confirm('Opravdu odstranit výrobek '+p.name+'?'))return;project.items=project.items.filter(v=>v!==p);selected=Math.max(0,selected-1);render()};function move(d){let p=cur(),j=project.items.indexOf(p),adj=ids()[selected+d];if(!p||!adj)return;let k=project.items.indexOf(adj);[project.items[j],project.items[k]]=[project.items[k],project.items[j]];selected+=d;render()}E('up').onclick=()=>move(-1);E('down').onclick=()=>move(1);
+E('photoFile').onchange=async e=>{let p=cur(),f=e.target.files[0];if(!p||!f)return;let img=new Image(),u=URL.createObjectURL(f);img.src=u;try{await img.decode();let c=document.createElement('canvas'),scale=Math.min(1,700/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);p.photo=c.toDataURL('image/jpeg',.85);render()}finally{URL.revokeObjectURL(u);e.target.value=''}};
+function downloadProject(){if(!loaded)return;let blob=new Blob([JSON.stringify({...project,notice},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='OSTA_sklad_aktualni.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)}E('save').onclick=downloadProject;
+E('open').onclick=()=>E('file').click();E('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(obj.schema!=='osta-stock-1'||!Array.isArray(obj.items)||!obj.items.every(p=>Array.isArray(p.sizes)))throw Error('Neplatný formát projektu');if(!confirm('Otevřením projektu nahradíš aktuálně rozpracované údaje. Pokračovat?'))return;project=startNewIssue(obj);loaded=true;notice=obj.notice||notice;E('notice').value=notice;section='stock';selected=0;E('section').value=section;render()}catch(err){alert('Soubor nelze načíst: '+err.message)}finally{e.target.value=''}};
+E('pdf').onclick=()=>{if(!loaded)return;let d=new Date(),stamp=d.toLocaleDateString('cs-CZ');let old=document.title;document.title='OSTA sklad '+stamp;window.print();setTimeout(()=>document.title=old,2000)};
+E('publish').onclick=()=>{
+  if(!loaded)return;
+  let s=prompt('Datum právě vydávaného katalogu (RRRR-MM-DD):',new Date().toLocaleDateString('sv-SE'));
+  if(s===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||Number.isNaN(new Date(s+'T12:00:00').getTime())){alert('Neplatné datum.');return}
+  if(!confirm('Uložit JSON aktuálního vydání SE ZACHOVANÝMI ČERVENÝMI ZMĚNAMI a pak na obrazovce připravit černé výchozí stavy pro další vydání?\n\nPDF aktuálního vydání si nejprve vytvoř tlačítkem VYTVOŘIT PDF.'))return;
+  project.lastPublished=s;
+  downloadProject(); // Záměrně PŘED resetem, aby vydaný JSON odpovídal červeným změnám v PDF.
+  startNewIssue(project); // Jen v otevřeném editoru – načtený JSON příští týden začíná stejně.
+  render();
+  alert('JSON vydaného katalogu byl exportován s červenými změnami. Editor je připraven na další vydání.');
+};
+render();
+// AVANTI STUDIO: načíst společný pracovní projekt bez zásahu do sazby PDF.
+async function loadStudioDraft(){
+ try {
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('avanti-studio',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  const data=await new Promise((ok,no)=>{const t=db.transaction('documents');const r=t.objectStore('documents').get('stock');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});db.close();
+  if(!data){alert('Nejsou načtena data. Vrať se do Editoru a importuj JSON.');return}
+  project=data;loaded=true;notice=data.notice||notice;E('notice').value=notice;section='stock';selected=0;E('section').value=section;render();
+ }catch(e){alert('Nepodařilo se načíst data pro PDF: '+e.message)}
+}
+loadStudioDraft();
+</script></body></html>

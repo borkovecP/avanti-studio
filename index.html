@@ -1,90 +1,24 @@
-
-<!DOCTYPE html>
-<html lang="cs">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AVANTI STUDIO</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f2f3f5;color:#222}
-header{background:#d71924;color:white;display:flex;align-items:center;justify-content:space-between;padding:15px 24px;min-height:65px}
-.logo{font-size:23px;font-weight:800;cursor:pointer}
-.logo span{color:#fff}
-.version{font-size:12px}
-main{max-width:1050px;margin:40px auto;padding:0 20px}
-h1{font-size:24px;margin-bottom:25px}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.tile{background:white;border:1px solid #ddd;border-radius:12px;padding:35px 20px;text-align:center;cursor:pointer;box-shadow:0 2px 8px #0000000a;font-size:19px;font-weight:700}
-.tile:hover{border-color:#d71924;background:#fff7f7}
-.tile .symbol{font-size:38px;display:block;margin-bottom:15px}
-.back{background:#222;color:white;border:0;border-radius:7px;padding:10px 20px;cursor:pointer;margin-bottom:25px}
-.note{color:#777;font-size:14px}
-@media(max-width:600px){
-.tiles{grid-template-columns:1fr;gap:12px}
-.tile{padding:24px}
-main{margin:22px auto}
-}
-</style>
-</head>
-<body>
-<header>
-<div class="logo" onclick="home()">AVANTI <span>STUDIO</span></div>
-<div class="version">0.1.0</div>
-</header>
-<main id="content"></main>
-<script>
-const content=document.getElementById("content");
-
-function home(){
-content.innerHTML=`
-<h1>AVANTI STUDIO</h1>
-<div class="tiles">
-<div class="tile" onclick="page('vyprodeje')">
-<span class="symbol">🏷️</span>Výprodeje
-</div>
-<div class="tile" onclick="page('sklad')">
-<span class="symbol">📦</span>Skladová kolekce kusových koberců
-</div>
-</div>`;
-}
-
-function page(type){
-if(type==="sklad"){
-content.innerHTML=`
-<button class="back" onclick="home()">← ZPĚT</button>
-<h1>Skladová kolekce kusových koberců</h1>
-<div class="tiles">
-<div class="tile" onclick="page('editor')">
-<span class="symbol">✏️</span>Editor
-</div>
-<div class="tile" onclick="page('avanti')">
-<span class="symbol">📁</span>AVANTI
-</div>
-<div class="tile" onclick="page('osta')">
-<span class="symbol">📁</span>OSTA
-</div>
-<div class="tile" onclick="page('ligne')">
-<span class="symbol">📁</span>LIGNE PURE
-</div>
-</div>`;
-return;
-}
-const names={
-vyprodeje:"Výprodeje",
-editor:"Editor AVANTI",
-avanti:"AVANTI",
-osta:"OSTA",
-ligne:"LIGNE PURE"
-};
-const back=type==="vyprodeje"?"home()":"page('sklad')";
-content.innerHTML=`
-<button class="back" onclick="${back}">← ZPĚT</button>
-<h1>${names[type]}</h1>
-<p class="note">Tento modul připravujeme.</p>`;
-}
-
-home();
-</script>
-</body>
-</html>
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AVANTI STUDIO 0.1.1</title><style>
+:root{--red:#d71924;--ink:#222;--line:#dfe1e5;--bg:#f2f3f5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#d71924;color:white;display:flex;justify-content:space-between;align-items:center;padding:15px 25px;min-height:65px;position:sticky;top:0;z-index:5}.logo{font-size:23px;font-weight:800;cursor:pointer}.version{font-size:12px}main{max-width:1180px;margin:32px auto;padding:0 20px}h1{font-size:25px;margin:12px 0 24px}h2{font-size:19px}button{font:inherit;cursor:pointer;border:1px solid #cfd2d7;border-radius:8px;padding:10px 14px;background:white;color:#222}button.primary{background:var(--red);color:white;border-color:var(--red)}button:disabled{opacity:.5;cursor:default}.back{background:#242424;color:white;border:0;margin-bottom:16px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.tile{background:white;border:1px solid #ddd;border-radius:12px;padding:34px 20px;min-height:145px;text-align:center;cursor:pointer;box-shadow:0 2px 8px #0000000a;font-size:19px;font-weight:700}.tile:hover{border-color:var(--red);background:#fffafa}.tile .symbol{font-size:36px;display:block;margin-bottom:14px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.muted{color:#69717e;font-size:13px;line-height:1.55}.status{border-left:4px solid var(--red);padding:10px;background:#fff7f7;margin-top:12px}.collection{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.collection button.on{background:#222;color:white;border-color:#222}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:660px}th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:center}th{font-size:13px;background:#f6f7f8;white-space:nowrap}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}.product{display:flex;align-items:center;gap:10px}.product img{width:53px;height:53px;object-fit:contain;flex-shrink:0}.product strong{font-size:14px}.qty{width:76px;text-align:center;padding:12px 4px;border:1px solid #c5cad2;border-radius:7px;font-size:18px;font-weight:800}.changed{color:#d71924!important;border-color:#d71924!important;background:#fff2f3!important}.zero{color:#d71924}.tools{margin-top:16px}.edit-warn{background:#fff5e4;border-left:4px solid #d88a04;padding:11px;margin:12px 0;font-size:13px}.small{font-size:12px}.hidden{display:none!important}@media(max-width:680px){.tiles{grid-template-columns:1fr;gap:12px}.tile{min-height:110px;padding:20px}main{margin:20px auto}.product img{width:38px;height:38px}header{padding:13px 15px}}
+</style></head><body><header><div class="logo" onclick="home()">AVANTI STUDIO</div><div class="version">0.1.1</div></header><main id="content"></main><input id="file" class="hidden" type="file" accept=".json,application/json"><script>
+const host=document.getElementById('content'),file=document.getElementById('file');let project=null,activeSection='stock',collection='Všechny',draftDirty=false;const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function db(){return new Promise((ok,no)=>{const r=indexedDB.open('avanti-studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('documents');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function readDraft(){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('documents');const r=t.objectStore('documents').get('stock');r.onsuccess=()=>{d.close();ok(r.result||null)};r.onerror=()=>no(r.error)})}
+async function saveDraft(){if(!project)return;try{const d=await db();await new Promise((ok,no)=>{let t=d.transaction('documents','readwrite');t.objectStore('documents').put(project,'stock');t.oncomplete=ok;t.onerror=()=>no(t.error)});d.close();draftDirty=false;const el=document.getElementById('saveStatus');if(el)el.textContent='Rozpracované stavy uloženy v tomto prohlížeči.'}catch(e){alert('Nepodařilo se uložit data: '+e.message)}}
+let saving;function changed(){draftDirty=true;clearTimeout(saving);saving=setTimeout(saveDraft,450);const el=document.getElementById('saveStatus');if(el)el.textContent='Ukládám…'}
+function tiles(entries){return '<div class="tiles">'+entries.map(([key,label,icon])=>`<div class="tile" role="button" tabindex="0" onclick="page('${key}')" onkeydown="if(event.key==='Enter')page('${key}')"><span class="symbol">${icon}</span>${label}</div>`).join('')+'</div>'}
+function home(){host.innerHTML='<h1>AVANTI STUDIO</h1>'+tiles([['sales','Výprodeje','🏷️'],['stock','Skladová kolekce kusových koberců','📦']])}
+function page(key){if(key==='stock'){host.innerHTML='<button class="back" onclick="home()">← ZPĚT</button><h1>Skladová kolekce kusových koberců</h1>'+tiles([['editor','Editor','✏️'],['avanti','AVANTI','📁'],['osta','OSTA','📁'],['ligne','LIGNE PURE','📁']]);return}if(key==='editor'){renderEditor();return}const titles={sales:'Výprodeje',avanti:'AVANTI',osta:'OSTA',ligne:'LIGNE PURE'};host.innerHTML=`<button class="back" onclick="${key==='sales'?'home()':'page(\'stock\')'}">← ZPĚT</button><h1>${titles[key]}</h1><p class="muted">Modul připravujeme.</p>`}
+function groupName(p){return String(p.name||'').trim().split(/\s+/)[0].toLocaleUpperCase('cs')||'OSTATNÍ'}
+function groups(){return [...new Set((project?.items||[]).filter(p=>p.section===activeSection).map(groupName))]}
+function inputsForRow(p){return p.sizes.map((r,j)=>`<td><input aria-label="${esc(p.name)} ${esc(r.size)}" class="qty ${r.qty!==r.base?'changed':''}" type="number" min="0" step="1" inputmode="numeric" value="${r.qty}" data-id="${esc(p.id)}" data-i="${j}"><div class="small ${r.qty===0?'zero':'muted'}">${esc(r.size)}</div></td>`).join('')}
+function renderTable(){const container=document.getElementById('rows');if(!container)return;const products=project.items.filter(p=>p.section===activeSection && (collection==='Všechny'||groupName(p)===collection));const max=Math.max(0,...products.map(p=>p.sizes.length));let h='<table><thead><tr><th>Vzor / dekor</th><th colspan="'+max+'">Aktuální počty kusů podle rozměrů</th></tr></thead><tbody>';h+=products.map(p=>`<tr><td><div class="product">${p.photo?`<img alt="" src="${p.photo}">`:''}<strong>${esc(p.name)}</strong></div></td>${inputsForRow(p)}${'<td></td>'.repeat(max-p.sizes.length)}</tr>`).join('');h+='</tbody></table>';container.innerHTML=h;container.querySelectorAll('.qty').forEach(inp=>inp.onchange=()=>{let p=project.items.find(x=>x.id===inp.dataset.id),r=p?.sizes[+inp.dataset.i];if(!r)return;const n=Number(inp.value);r.qty=Math.max(0,Number.isFinite(n)?Math.trunc(n):0);inp.value=r.qty;inp.classList.toggle('changed',r.qty!==r.base);inp.nextElementSibling.classList.toggle('zero',r.qty===0);inp.nextElementSibling.classList.toggle('muted',r.qty!==0);changed()});document.getElementById('shown').textContent=products.length+' záznamů / '+products.reduce((a,p)=>a+p.sizes.length,0)+' rozměrů'}
+function choose(c){collection=c;document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('on',b.dataset.group===c));renderTable()}
+function renderEditor(){host.innerHTML=`<button class="back" onclick="page('stock')">← ZPĚT</button><h1>Editor · AVANTI</h1><div class="panel"><div class="controls"><button onclick="file.click()">Import JSON</button><button onclick="exportJSON()" ${project?'':'disabled'}>Export JSON</button><button class="primary" onclick="makePDF()" ${project?'':'disabled'}>VYTVOŘIT PDF</button></div><div class="muted" id="saveStatus" style="margin-top:10px">${project?'Rozpracované stavy uložené v tomto prohlížeči.':'Nejprve načti svůj JSON projekt.'}</div><div class="edit-warn">PDF a JSON jsou samostatné výstupy. Export JSON zachová barevné změny; při dalším importu se jeho počty stanou novým výchozím stavem. Před novým vydáním si vždy stáhni zálohu JSON.</div></div>${project?`<div class="panel"><div class="controls"><strong>Část:</strong><button class="${activeSection==='stock'?'primary':''}" onclick="setSection('stock')">Skladová kolekce</button><button class="${activeSection==='nonstock'?'primary':''}" onclick="setSection('nonstock')">Neskladové rozměry</button></div><div id="groups" class="collection"></div><p class="muted" id="shown"></p><div id="rows" class="table-wrap"></div></div>`:'<div class="panel muted">Načti soubor OSTA_sklad_aktualni.json. Fotografie a rozměry zůstanou zachované.</div>'}`;if(project)renderGroups()}
+function setSection(s){activeSection=s;collection='Všechny';renderEditor()}
+function renderGroups(){const g=['Všechny',...groups()];document.getElementById('groups').innerHTML=g.map(c=>`<button data-group="${esc(c)}" onclick="choose(this.dataset.group)" class="${collection===c?'on':''}">${esc(c)}</button>`).join('');renderTable()}
+file.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(obj.schema!=='osta-stock-1'||!Array.isArray(obj.items)||!obj.items.every(p=>Array.isArray(p.sizes)))throw Error('Neplatný formát OSTA JSON');if(project&&!confirm('Načtení projektu nahradí aktuálně rozpracované stavy. Pokračovat?'))return;for(const p of obj.items)for(const r of p.sizes){r.qty=Math.max(0,Math.trunc(Number(r.qty)||0));r.base=r.qty}project=obj;collection='Všechny';activeSection='stock';await saveDraft();renderEditor()}catch(err){alert('Import se nezdařil: '+err.message)}finally{file.value=''}};
+function exportJSON(){if(!project)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));a.href=u;a.download='OSTA_sklad_aktualni.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
+async function makePDF(){if(!project)return;clearTimeout(saving);await saveDraft();window.open('pdf.html','_blank')}
+(async()=>{try{project=await readDraft()}catch(e){console.warn('Uložené stavy nelze načíst',e)}home()})();
+</script></body></html>
