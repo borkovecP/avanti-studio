@@ -1,17 +1,18 @@
-# AVANTI STUDIO 0.1.2
+# AVANTI STUDIO 0.1.3
 
 Webová aplikace pro GitHub Pages.
 
-- `index.html` – navigace a rychlý editor skladových stavů.
-- `pdf.html` – původní sazba a generování PDF přes tiskový dialog, beze změny tiskového rozložení.
+- `index.html` – navigace, editor skladových stavů, tvorba a odebrání kolekcí/dekorů.
+- `pdf.html` – stávající sazba a generování PDF přes tiskový dialog, beze změny tiskového rozložení.
 
-První použití: Skladová kolekce → Editor → Import JSON → uprav počty → Export JSON a VYTVOŘIT PDF.
+## Novinky 0.1.3
+- **Odebrat dekor**: tlačítko přímo u názvu dekoru v tabulce. Mazání se potvrdí dialogem a odstraní dekor s rozměry.
+- **Odebrat kolekci**: tlačítko aktivní po výběru konkrétní kolekce (ne „Všechny“). Pokud obsahuje dekory, je nutné napsat přesný název kolekce. Odebrání zahrnuje všechny její dekory **ve skladové i neskladové části**. Prázdná kolekce vyžaduje jednoduché potvrzení.
+- Změny jsou ukládány do IndexedDB a přenesou se do exportovaného JSON a generovaného PDF.
 
-**Pozor:** rozpracovaná data se ukládají jen v daném prohlížeči a zařízení (IndexedDB). Zatím není synchronizace s cloudem ani automatická záloha. Výstup JSON pravidelně stahuj. Veřejný GitHub obsahuje jen kód, nikoli firemní data.
+## Důležité upozornění
+**Před mazáním si stáhni export JSON jako zálohu.** Odstranění položek nelze v aplikaci vrátit. Data se ukládají jen v daném prohlížeči a zařízení; není synchronizace s cloudem ani automatická externí záloha.
 
-Nejdřív ověřit PDF na stejné sadě dat vůči původnímu editoru před použitím pro zákazníky.
+Původní JSON lze dále importovat. Pozor: import projektu nahrazuje rozpracované stavy. PDF vzhled je potřeba ověřit oproti původnímu editoru před distribucí zákazníkům.
 
-## Novinky 0.1.2
-- Nová kolekce: libovolný název včetně více slov (např. ROYAL KASHQAI).
-- Nový dekor: výběr kolekce, označení, jedna či více velikostí s počty a volitelná fotografie.
-- Obě změny se ukládají do IndexedDB a přenášejí exportem JSON. Původní PDF zůstává stejné.
+Na GitHub nahraj všechny tři soubory do kořene repozitáře, `index.html` a `README.md` nahradí staré a `pdf.html` zůstane se stejnou funkcí.
