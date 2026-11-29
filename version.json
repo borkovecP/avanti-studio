@@ -1,7 +1,8 @@
 {
   "app": "AVANTI STUDIO",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "entry": "index.html",
   "pdfPreview": "pdf.html",
+  "manifest": "manifest.webmanifest",
   "releaseDate": "2026-11-29"
 }

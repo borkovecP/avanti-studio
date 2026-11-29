@@ -1,16 +1,13 @@
-# AVANTI STUDIO 0.1.6 – oprava exportu PDF
+# AVANTI STUDIO 0.1.7
 
-## Instalace
-Na GitHubu `borkovecP/avanti-studio` nahraď v kořeni soubory `index.html`, `pdf.html`, `README.md` a přidej `version.json` ze ZIPu. Po nasazení obnov stránku (na Macu Cmd+Shift+R).
+## Instalace jako webová aplikace
+Rozbal ZIP a nahraj **všechny soubory včetně složky `icons`** do kořenové složky GitHub repozitáře `borkovecP/avanti-studio`, kde běží GitHub Pages na HTTPS. Zachovej strukturu souborů. Otevři běžnou webovou adresu aplikace (nikoli soubor `file://`). V Safari na macOS 14+ vyber **Soubor → Přidat do Docku**. Na starším macOS bez této funkce použij běžný zástupce Safari. Samotné přidání do Docku není možné z místního HTML ani na nepodporované verzi macOS.
+
+## Data a barvy
+První spuštění webové aplikace v novém úložišti: načti JSON. Průběžné stavy se ukládají lokálně do IndexedDB v dané webové aplikaci. Při dalším novém spuštění se počty ponechají, ale změny se stanou výchozím stavem (černá). Při každém importu JSON se všechny počty také nastaví jako výchozí (černá). V rámci pracovního cyklu změněné počty zčervenají a export PDF přenáší tuto barvu, aniž data mění. JSON pravidelně exportuj jako zálohu; úložiště není cloudová synchronizace a webová aplikace může mít oddělené úložiště od Safari.
 
 ## PDF
-V editoru klepni na **VYTVOŘIT PDF**. Otevře se náhled katalogu; tlačítkem **ULOŽIT JAKO PDF** vyvoláš systémový tisk. V Safari na Macu dole v tiskovém dialogu zvol **PDF → Uložit jako PDF**. V náhledu PDF již nejsou editační funkce.
+V editoru klepni na **VYTVOŘIT PDF**, následně **ULOŽIT JAKO PDF**. V systémovém tiskovém dialogu Safari zvol **PDF → Uložit jako PDF**. Otevírá se v rámci stejné webové aplikace. Některé dřívější verze macOS/Safari mohou mít odlišné chování tisku.
 
-## Opravy
-- Při importu JSON se již automaticky nepřepisuje `base` aktuálním počtem `qty`, takže existující červené označení změn zůstává zachováno.
-- Před tiskem se kontroluje existence stránek a načtení obrázků.
-- Opraveno zalomení A4; tisk obsahuje jen katalog bez nástrojových tlačítek.
-- Export PDF nemění počty, základní počty ani JSON soubor.
-- `version.json` je součástí balíčku.
-
-**Důležité:** Pokud byla pole `base` už přepsána ve verzi 0.1.4, tato verze nedokáže zpětně určit, které počty byly červené. Neupravuje stávající skladová data.
+## Verze
+`version.json` uvádí verzi 0.1.7. `manifest.webmanifest`, `service-worker.js` a `icons/` zajišťují instalovatelnou aplikaci a offline režim. Soubory aktualizuj společně. Aplikace se automaticky nepublikuje: musíš je nahrát do hostingu. 
