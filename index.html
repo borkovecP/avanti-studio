@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVANTI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f2f3f5;color:#222}
+header{background:#d71924;color:white;display:flex;align-items:center;justify-content:space-between;padding:15px 24px;min-height:65px}
+.logo{font-size:23px;font-weight:800;cursor:pointer}
+.logo span{color:#fff}
+.version{font-size:12px}
+main{max-width:1050px;margin:40px auto;padding:0 20px}
+h1{font-size:24px;margin-bottom:25px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.tile{background:white;border:1px solid #ddd;border-radius:12px;padding:35px 20px;text-align:center;cursor:pointer;box-shadow:0 2px 8px #0000000a;font-size:19px;font-weight:700}
+.tile:hover{border-color:#d71924;background:#fff7f7}
+.tile .symbol{font-size:38px;display:block;margin-bottom:15px}
+.back{background:#222;color:white;border:0;border-radius:7px;padding:10px 20px;cursor:pointer;margin-bottom:25px}
+.note{color:#777;font-size:14px}
+@media(max-width:600px){
+.tiles{grid-template-columns:1fr;gap:12px}
+.tile{padding:24px}
+main{margin:22px auto}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo" onclick="home()">AVANTI <span>STUDIO</span></div>
+<div class="version">0.1.0</div>
+</header>
+<main id="content"></main>
+<script>
+const content=document.getElementById("content");
+
+function home(){
+content.innerHTML=`
+<h1>AVANTI STUDIO</h1>
+<div class="tiles">
+<div class="tile" onclick="page('vyprodeje')">
+<span class="symbol">🏷️</span>Výprodeje
+</div>
+<div class="tile" onclick="page('sklad')">
+<span class="symbol">📦</span>Skladová kolekce kusových koberců
+</div>
+</div>`;
+}
+
+function page(type){
+if(type==="sklad"){
+content.innerHTML=`
+<button class="back" onclick="home()">← ZPĚT</button>
+<h1>Skladová kolekce kusových koberců</h1>
+<div class="tiles">
+<div class="tile" onclick="page('editor')">
+<span class="symbol">✏️</span>Editor
+</div>
+<div class="tile" onclick="page('avanti')">
+<span class="symbol">📁</span>AVANTI
+</div>
+<div class="tile" onclick="page('osta')">
+<span class="symbol">📁</span>OSTA
+</div>
+<div class="tile" onclick="page('ligne')">
+<span class="symbol">📁</span>LIGNE PURE
+</div>
+</div>`;
+return;
+}
+const names={
+vyprodeje:"Výprodeje",
+editor:"Editor AVANTI",
+avanti:"AVANTI",
+osta:"OSTA",
+ligne:"LIGNE PURE"
+};
+const back=type==="vyprodeje"?"home()":"page('sklad')";
+content.innerHTML=`
+<button class="back" onclick="${back}">← ZPĚT</button>
+<h1>${names[type]}</h1>
+<p class="note">Tento modul připravujeme.</p>`;
+}
+
+home();
+</script>
+</body>
+</html>
