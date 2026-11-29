@@ -1,18 +1,17 @@
-# AVANTI STUDIO 0.1.3
+# AVANTI STUDIO 0.1.4 – oprava PDF
 
-Webová aplikace pro GitHub Pages.
+## Opraveno
 
-- `index.html` – navigace, editor skladových stavů, tvorba a odebrání kolekcí/dekorů.
-- `pdf.html` – stávající sazba a generování PDF přes tiskový dialog, beze změny tiskového rozložení.
+- Tlačítko **VYTVOŘIT PDF** v editoru nejprve uloží aktuální stavy a přejde ve stejné kartě do náhledu PDF. Nevyskakuje další editor ani nové okno, které může Safari blokovat.
+- Náhled PDF obsahuje jen stránkový katalog a dvě ovládací tlačítka **ZPĚT DO EDITORU** a **ULOŽIT JAKO PDF**.
+- **ULOŽIT JAKO PDF** vyvolá systémový tiskový dialog přímo při kliknutí. Na Macu v tiskovém dialogu zvolit PDF → Uložit jako PDF.
+- Dokud se data nenačtou, tisk zůstane zakázaný a zobrazí se příslušná zpráva.
+- Data, kolekce, dekory a původní tisková sazba katalogu zůstávají beze změny.
 
-## Novinky 0.1.3
-- **Odebrat dekor**: tlačítko přímo u názvu dekoru v tabulce. Mazání se potvrdí dialogem a odstraní dekor s rozměry.
-- **Odebrat kolekci**: tlačítko aktivní po výběru konkrétní kolekce (ne „Všechny“). Pokud obsahuje dekory, je nutné napsat přesný název kolekce. Odebrání zahrnuje všechny její dekory **ve skladové i neskladové části**. Prázdná kolekce vyžaduje jednoduché potvrzení.
-- Změny jsou ukládány do IndexedDB a přenesou se do exportovaného JSON a generovaného PDF.
+## Instalace
 
-## Důležité upozornění
-**Před mazáním si stáhni export JSON jako zálohu.** Odstranění položek nelze v aplikaci vrátit. Data se ukládají jen v daném prohlížeči a zařízení; není synchronizace s cloudem ani automatická externí záloha.
+Na GitHubu `borkovecP/avanti-studio` nahradit soubory `index.html`, `pdf.html`, `README.md` těmito soubory v kořenovém adresáři. GitHub Pages zveřejní novou verzi automaticky. V případě staré verze obnovit stránku (Cmd+R).
 
-Původní JSON lze dále importovat. Pozor: import projektu nahrazuje rozpracované stavy. PDF vzhled je potřeba ověřit oproti původnímu editoru před distribucí zákazníkům.
+## Poznámka
 
-Na GitHub nahraj všechny tři soubory do kořene repozitáře, `index.html` a `README.md` nahradí staré a `pdf.html` zůstane se stejnou funkcí.
+Toto je oprava toku tisku, ne nové schválení sazby PDF. Před odesláním zákazníkům porovnat vytvořené PDF s předchozí schválenou verzí. Starý editor měl v tiskové šabloně stále některé texty OSTA.
